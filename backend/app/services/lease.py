@@ -31,8 +31,8 @@ class LeaseService(BaseModuleService):
     ENTITY = "租约"
     OPERATION_TERM = "租约确认"
     ACTION_HOLD = None
-    LIST_FIELDS = ["租约编号", "任务类型", "分配时间", "过期时间", "负责人", "附注"]
-    REQUIRED_FIELDS = ["租约编号", "任务类型", "分配时间"]
+    LIST_FIELDS = ["租约编号", "任务类型", "轮次", "分配时间", "过期时间", "结案编号", "负责人", "附注"]
+    REQUIRED_FIELDS = ["租约编号", "任务类型", "轮次", "分配时间"]
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
     ACTION_RULES = {"租约确认": "已确认", "提交确认": "待确认", "撤回记录": "已撤回"}
     NEGATIVE_ACTIONS = ["撤回记录"]

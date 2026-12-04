@@ -68,3 +68,76 @@ export async function loadOverview(): Promise<OverviewResult> {
   if (!response.ok) throw new Error('运营概览读取失败')
   return await response.json()
 }
+
+export type ReceiptItemInput = {
+  回执编号: string
+  关联租约: string
+  轮次: string
+  回执状态?: string
+}
+
+export type ReceiptBatchResult = {
+  ok: boolean
+  message: string
+  批次编号?: string
+  items: {
+    回执编号: string
+    关联租约: string
+    轮次: string
+    签收结果: string
+    签收单编号: string
+    结案编号: string
+    附注: string
+  }[]
+}
+
+/** 执行器批次提交：后端逐项核验，单项错误不影响同批其他租约。 */
+export async function submitReceiptBatch(
+  批次编号: string,
+  items: ReceiptItemInput[],
+  负责人 = '',
+): Promise<ReceiptBatchResult> {
+  const response = await request('/api/receipt/batches', {
+    method: 'POST',
+    body: JSON.stringify({ 批次编号, 负责人, items }),
+  })
+  if (!response.ok) throw new Error('批次签收提交失败')
+  return await response.json()
+}
+
+/** 重连恢复：批次内未结案项继续办理，已结案项沿用原结案编号。 */
+export async function recoverReceiptBatch(批次编号: string): Promise<ReceiptBatchResult> {
+  const response = await request(`/api/receipt/batches/${encodeURIComponent(批次编号)}/recover`, {
+    method: 'POST',
+  })
+  if (!response.ok) throw new Error('批次恢复失败')
+  return await response.json()
+}
+
+/** 执行器补交实际清理凭据，在原签收关联上继续核验。 */
+export async function submitReceiptEvidence(
+  回执编号: string,
+  清理凭据: string,
+): Promise<{ ok: boolean; message: string }> {
+  const response = await request('/api/receipt/evidence', {
+    method: 'POST',
+    body: JSON.stringify({ 回执编号, 清理凭据 }),
+  })
+  if (!response.ok) throw new Error('清理凭据补录失败')
+  return await response.json()
+}
+
+export type ReturnableStatus = {
+  ok: boolean
+  回执编号: string
+  可退回: string
+  结案编号: string
+  清理凭据: string
+}
+
+/** 网关查询：已签收并清理原结果的回执不可再退回补报。 */
+export async function fetchReturnableStatus(回执编号: string): Promise<ReturnableStatus> {
+  const response = await request(`/api/receipt/receipts/${encodeURIComponent(回执编号)}/returnable`)
+  if (!response.ok) throw new Error('可退回状态查询失败')
+  return await response.json()
+}

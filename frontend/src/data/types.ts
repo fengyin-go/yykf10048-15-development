@@ -33,6 +33,13 @@ export type ActionResult = {
   message: string
 }
 
+export type ReceiptItemInput = {
+  回执编号: string
+  关联租约: string
+  轮次: string
+  回执状态?: string
+}
+
 export type OverviewResult = {
   cards: { label: string; value: number }[]
   modules: { name: string; created: number; pending: number; abnormal: number }[]
